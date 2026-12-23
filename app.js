@@ -99,6 +99,11 @@ async function mulai(){
     const n=i.value.replace(/\D/g,'').slice(0,8);
     i.value=[n.slice(0,2),n.slice(2,4),n.slice(4)].filter(Boolean).join('/');
   });
+  for(const p of document.querySelectorAll('.ik input')){
+    const teks=p.closest('.kal').querySelector('.tgl');
+    p.onclick=()=>{p.value=iso(teks.value)||'';try{p.showPicker()}catch{}};
+    p.onchange=()=>{teks.value=p.value?tanggal(p.value):''};
+  }
   $('baru').onclick=()=>buka();
   $('batal').onclick=()=>$('dlg').close();
   f.jumlah.oninput=()=>{const n=f.jumlah.value.replace(/\D/g,'').slice(0,13);f.jumlah.value=n?Number(n).toLocaleString('id-ID'):''};
