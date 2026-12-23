@@ -45,8 +45,8 @@ label input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14
 <b style="font-size:22px" id="judul"></b>
 <div class="seg"><label><input type="radio" name="jenis" value="piutang"><span>Piutang</span></label><label><input type="radio" name="jenis" value="hutang"><span>Hutang</span></label></div>
 <label>Jumlah (Rp)<input name="jumlah" inputmode="numeric" required></label>
-<label>Nama<input name="nama" required maxlength="60"></label>
-<label>Jatuh tempo<input name="tempo" type="date"></label>
+<label><span id="lnama">Nama</span><input name="nama" required maxlength="60"></label>
+<label>Jatuh tempo<input name="tempo" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" class="tgl"></label>
 <label>Catatan<input name="catatan" maxlength="200"></label>
 <button class="big">Simpan</button>
 <section id="cicil" style="display:flex;flex-direction:column;gap:8px;background:#E3EAE7;border-radius:18px;padding:12px">
@@ -54,7 +54,7 @@ label input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14
 <div id="riwayat"></div>
 <div id="form-bayar" style="display:flex;flex-direction:column;gap:8px">
 <label>Bayar / cicil (Rp)<input id="nominal" inputmode="numeric"></label>
-<label>Tanggal bayar<input id="tglbayar" type="date"></label>
+<label>Tanggal bayar<input id="tglbayar" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" class="tgl"></label>
 <div class="row"><button type="button" id="bayar">Simpan pembayaran</button><button type="button" id="semuasisa">Isi sisa</button></div>
 </div></section>
 <div class="row"><button type="button" id="hapus" class="r">Hapus</button><button type="button" id="batal">Batal</button></div>
