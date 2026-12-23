@@ -24,6 +24,7 @@ form{display:flex;flex-direction:column;gap:12px}label{display:flex;flex-directi
 label input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14px}
 .seg{display:flex;gap:4px;background:#E3EAE7;border-radius:16px;padding:4px}.seg label{flex:1}.seg input{position:absolute;opacity:0}
 .seg span{display:grid;place-items:center;height:44px;border-radius:13px}.seg input:checked+span{background:#0B7A5E;color:#fff}.seg input[value=hutang]:checked+span{background:#B8432A}.seg input:focus-visible+span{outline:2px solid #14302B}
+#cicil input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14px;min-width:0}#riwayat div{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .row{display:flex;gap:8px;justify-content:center}
 .center{min-height:80vh;justify-content:center;align-items:center;text-align:center}
 </style></head><body>
@@ -48,7 +49,15 @@ label input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14
 <label>Jatuh tempo<input name="tempo" type="date"></label>
 <label>Catatan<input name="catatan" maxlength="200"></label>
 <button class="big">Simpan</button>
-<div class="row"><button type="button" id="lunas"></button><button type="button" id="hapus" class="r">Hapus</button><button type="button" id="batal">Batal</button></div>
+<section id="cicil" style="display:flex;flex-direction:column;gap:8px;background:#E3EAE7;border-radius:18px;padding:12px">
+<b id="sisa"></b>
+<div id="riwayat"></div>
+<div id="form-bayar" style="display:flex;flex-direction:column;gap:8px">
+<label>Bayar / cicil (Rp)<input id="nominal" inputmode="numeric"></label>
+<label>Tanggal bayar<input id="tglbayar" type="date"></label>
+<div class="row"><button type="button" id="bayar">Simpan pembayaran</button><button type="button" id="semuasisa">Isi sisa</button></div>
+</div></section>
+<div class="row"><button type="button" id="hapus" class="r">Hapus</button><button type="button" id="batal">Batal</button></div>
 </form></dialog>
 <script type="module" src="app.js"></script>
 </body></html>
