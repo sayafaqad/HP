@@ -38,7 +38,10 @@ async function mulai(){
     const total=j=>data.filter(x=>x.jenis===j).reduce((a,x)=>a+sisa(x),0);
     const p=total('piutang'), h=total('hutang');
     $('tp').textContent=rp(p); $('th').textContent=rp(h); $('saldo').textContent=rp(p-h);
-    const tampil=data.filter(x=>filter==='lunas'?lunas(x):filter==='semua'||(x.jenis===filter&&!lunas(x)))
+    const q=$('cari').value.trim().toLowerCase();
+    const cocok=data.filter(x=>x.nama.toLowerCase().includes(q));
+    if(filter==='orang') return gambarOrang(cocok);
+    const tampil=cocok.filter(x=>filter==='lunas'?lunas(x):filter==='semua'||(x.jenis===filter&&!lunas(x)))
       .sort((a,b)=>lunas(a)-lunas(b)||b.jenis.localeCompare(a.jenis)||(a.tempo||'9999').localeCompare(b.tempo||'9999'));
     let grup;
     $('list').replaceChildren(...tampil.flatMap(x=>{
@@ -54,8 +57,27 @@ async function mulai(){
       grup=judul;
       return [el('b','',judul),b];
     }));
-    if(!tampil.length) $('list').append(el('small','','Belum ada catatan. Tekan “Catat Baru” untuk menambah.'));
+    if(!tampil.length) $('list').append(el('small','',q?'Nama tidak ditemukan.':'Belum ada catatan. Tekan “Catat Baru” untuk menambah.'));
   }
+
+  function gambarOrang(daftar){
+    const orang=new Map();
+    for(const x of daftar){
+      const k=x.nama.trim().toLowerCase();
+      const o=orang.get(k)||{nama:x.nama,piutang:0,hutang:0};
+      o[x.jenis]+=sisa(x); orang.set(k,o);
+    }
+    $('list').replaceChildren(...[...orang.values()].sort((a,b)=>a.nama.localeCompare(b.nama)).map(o=>{
+      const b=el('button','item'), m=el('span','mid'), selisih=o.piutang-o.hutang;
+      m.append(el('b','',o.nama),el('small','g','Piutang (dia berutang ke saya): '+rp(o.piutang)),el('small','r','Hutang (saya berutang ke dia): '+rp(o.hutang)),
+        el('small','',selisih>0?'Bersih: dia bayar saya '+rp(selisih):selisih<0?'Bersih: saya bayar dia '+rp(-selisih):'Bersih: impas'));
+      b.append(el('span','av',o.nama[0].toUpperCase()),m);
+      b.onclick=()=>{$('cari').value=o.nama;$('tabs').querySelector('[data-f=semua]').click()};
+      return b;
+    }));
+    if(!orang.size) $('list').append(el('small','','Tidak ada data.'));
+  }
+  $('cari').oninput=gambar;
 
   const f=$('f');
   function buka(x){
