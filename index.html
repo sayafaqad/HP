@@ -50,6 +50,7 @@ label input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14
 <label>Jumlah (Rp)<input name="jumlah" inputmode="numeric" required></label>
 <label><span id="lnama">Nama</span><input name="nama" required maxlength="60"></label>
 <label>Jatuh tempo<span class="kal"><input name="tempo" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" class="tgl"><span class="ik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F4C41" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" aria-label="Pilih dari kalender"></span></span></label>
+<label>Jam jatuh tempo<input name="jam" type="time"></label>
 <label>Catatan<input name="catatan" maxlength="200"></label>
 <button class="big">Simpan</button>
 <section id="cicil" style="display:flex;flex-direction:column;gap:8px;background:#E3EAE7;border-radius:18px;padding:12px">
@@ -58,6 +59,7 @@ label input{height:48px;border:0;border-radius:14px;background:#fff;padding:0 14
 <div id="form-bayar" style="display:flex;flex-direction:column;gap:8px">
 <label>Bayar / cicil (Rp)<input id="nominal" inputmode="numeric"></label>
 <label>Tanggal bayar<span class="kal"><input id="tglbayar" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" class="tgl"><span class="ik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F4C41" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" aria-label="Pilih dari kalender"></span></span></label>
+<label>Jam bayar<input id="jambayar" type="time"></label>
 <div class="row"><button type="button" id="bayar">Simpan pembayaran</button><button type="button" id="semuasisa">Isi sisa</button></div>
 </div></section>
 <div class="row"><button type="button" id="hapus" class="r">Hapus</button><button type="button" id="batal">Batal</button></div>

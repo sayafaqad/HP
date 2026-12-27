@@ -42,12 +42,12 @@ async function mulai(){
     const cocok=data.filter(x=>x.nama.toLowerCase().includes(q));
     if(filter==='orang') return gambarOrang(cocok);
     const tampil=cocok.filter(x=>filter==='lunas'?lunas(x):filter==='semua'||(x.jenis===filter&&!lunas(x)))
-      .sort((a,b)=>lunas(a)-lunas(b)||b.jenis.localeCompare(a.jenis)||(a.tempo||'9999').localeCompare(b.tempo||'9999'));
+      .sort((a,b)=>lunas(a)-lunas(b)||b.jenis.localeCompare(a.jenis)||((a.tempo||'9999')+(a.jam||'')).localeCompare((b.tempo||'9999')+(b.jam||'')));
     let grup;
     $('list').replaceChildren(...tampil.flatMap(x=>{
       const w=x.jenis==='hutang'?'r':'g';
       const b=el('button','item'+(lunas(x)?' done':'')), m=el('span','mid');
-      const tgl=x.tempo?' · tempo '+tanggal(x.tempo):'';
+      const tgl=x.tempo?' · tempo '+tanggal(x.tempo)+(x.jam?' '+x.jam:''):'';
       m.append(el('b','',x.nama),el('small','',(x.jenis==='hutang'?'Saya berutang ke dia':'Berutang ke saya')+(lunas(x)?' · lunas':tgl)));
       if(dibayar(x)&&!lunas(x)) m.append(el('small','','Dicicil '+rp(dibayar(x))+' dari '+rp(x.jumlah)));
       b.append(el('span','av '+w,x.nama[0].toUpperCase()),m,el('b',w,rp(lunas(x)?x.jumlah:sisa(x))));
@@ -83,13 +83,13 @@ async function mulai(){
   function buka(x){
     edit=x||null; f.reset();
     f.jenis.value=x?.jenis||'piutang';
-    for(const k of ['nama','catatan']) f.elements[k].value=x?.[k]||'';
+    for(const k of ['nama','jam','catatan']) f.elements[k].value=x?.[k]||'';
     f.elements.tempo.value=x?.tempo?tanggal(x.tempo):'';
     labelNama();
     f.jumlah.value=x?x.jumlah.toLocaleString('id-ID'):'';
     $('judul').textContent=x?'Ubah Catatan':'Catat Baru';
     $('cicil').hidden=$('hapus').hidden=!x;
-    $('nominal').value=''; $('tglbayar').value=tanggal(new Date().toLocaleDateString('en-CA'));
+    $('nominal').value=''; $('jambayar').value=new Date().toTimeString().slice(0,5); $('tglbayar').value=tanggal(new Date().toLocaleDateString('en-CA'));
     if(x) gambarCicil();
     $('dlg').showModal();
   }
@@ -100,7 +100,7 @@ async function mulai(){
       const baris=el('div',''), hapus=el('button','r','Hapus');
       hapus.type='button';
       hapus.onclick=()=>{if(confirm('Hapus pembayaran '+rp(c.jumlah)+'?'))F.updateDoc(F.doc(col,edit.id),{bayar:F.arrayRemove(c)}).catch(gagal)};
-      baris.append(el('span','',tanggal(c.tgl)+' · '+rp(c.jumlah)),hapus);
+      baris.append(el('span','',tanggal(c.tgl)+(c.jam?' '+c.jam:'')+' · '+rp(c.jumlah)),hapus);
       return baris;
     }));
   }
@@ -111,7 +111,7 @@ async function mulai(){
     const n=angka($('nominal').value), tgl=iso($('tglbayar').value);
     if(!n||!tgl) return alert('Isi nominal dan tanggal bayar (dd/mm/yyyy).');
     if(n>sisa(edit)) return alert('Melebihi sisa '+rp(sisa(edit))+'.');
-    F.updateDoc(F.doc(col,edit.id),{bayar:F.arrayUnion({id:Date.now(),tgl,jumlah:n})}).catch(gagal);
+    F.updateDoc(F.doc(col,edit.id),{bayar:F.arrayUnion({id:Date.now(),tgl,jam:$('jambayar').value,jumlah:n})}).catch(gagal);
     $('nominal').value='';
   };
   function labelNama(){$('lnama').textContent=f.jenis.value==='hutang'?'Nama (saya berutang kepada)':'Nama (yang berutang ke saya)'}
@@ -134,7 +134,7 @@ async function mulai(){
     e.preventDefault();
     const nama=f.elements.nama.value.trim(), jumlah=Number(f.jumlah.value.replace(/\D/g,''));
     if(!nama||!jumlah) return alert('Isi nama dan jumlah dulu.');
-    const d={jenis:f.jenis.value,nama,jumlah,tempo:iso(f.tempo.value)||'',catatan:f.catatan.value.trim()};
+    const d={jenis:f.jenis.value,nama,jumlah,tempo:iso(f.tempo.value)||'',jam:f.elements.jam.value,catatan:f.catatan.value.trim()};
     if(f.tempo.value&&!d.tempo) return alert('Jatuh tempo harus dd/mm/yyyy, contoh 30/12/2026.');
     if(edit&&jumlah<dibayar(edit)) return alert('Jumlah tidak boleh kurang dari yang sudah dibayar.');
     (edit?F.updateDoc(F.doc(col,edit.id),d):F.setDoc(F.doc(col),d)).catch(gagal);
