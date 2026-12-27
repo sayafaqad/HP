@@ -18,7 +18,7 @@ async function mulai(){
   const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`${V}firebase-${m}.js`)));
   const app=initializeApp(firebaseConfig), auth=A.getAuth(app);
   const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
-  let data=[], filter='semua', edit=null, col, stop;
+  let data=[], filter='semua', edit=null, col, stop, jamBuat;
   const gagal=e=>alert('Gagal: '+(e.code||e.message));
 
   $('masuk').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>$('pesan').textContent='Gagal masuk: '+e.code);
@@ -90,7 +90,8 @@ async function mulai(){
     labelNama();
     f.jumlah.value=x?x.jumlah.toLocaleString('id-ID'):'';
     $('judul').textContent=x?'Ubah Catatan':'Catat Baru';
-    $('dibuat').textContent=x?.dibuat?'Dibuat '+waktu(x.dibuat):'';
+    jamBuat=x?x.dibuat:Date.now();
+    $('dibuat').textContent=jamBuat?'Catatan dibuat: '+waktu(jamBuat):'Waktu dibuat tidak tersimpan';
     $('cicil').hidden=$('hapus').hidden=!x;
     $('nominal').value=''; $('jambayar').value=new Date().toTimeString().slice(0,5); $('tglbayar').value=tanggal(new Date().toLocaleDateString('en-CA'));
     if(x) gambarCicil();
@@ -140,7 +141,7 @@ async function mulai(){
     const d={jenis:f.jenis.value,nama,jumlah,tempo:iso(f.tempo.value)||'',jam:f.elements.jam.value,catatan:f.catatan.value.trim()};
     if(f.tempo.value&&!d.tempo) return alert('Jatuh tempo harus dd/mm/yyyy, contoh 30/12/2026.');
     if(edit&&jumlah<dibayar(edit)) return alert('Jumlah tidak boleh kurang dari yang sudah dibayar.');
-    (edit?F.updateDoc(F.doc(col,edit.id),d):F.setDoc(F.doc(col),{...d,dibuat:Date.now()})).catch(gagal);
+    (edit?F.updateDoc(F.doc(col,edit.id),d):F.setDoc(F.doc(col),{...d,dibuat:jamBuat})).catch(gagal);
     $('dlg').close();
   };
   $('hapus').onclick=()=>{if(confirm('Hapus catatan '+edit.nama+'?')){F.deleteDoc(F.doc(col,edit.id)).catch(gagal);$('dlg').close()}};
