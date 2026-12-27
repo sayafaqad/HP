@@ -2,7 +2,8 @@ import {firebaseConfig} from './firebase-config.js';
 const V='https://www.gstatic.com/firebasejs/11.10.0/';
 const $=id=>document.getElementById(id);
 const angka=s=>Number(s.replace(/\D/g,'').slice(0,13));
-const dibayar=x=>(x.bayar||[]).reduce((a,b)=>a+b.jumlah,0);
+const dibayar=x=>(x.bayar||[]).reduce((a,b)=>a+b.jumlah-(b.lebih||0),0);
+const kelebihan=x=>(x.bayar||[]).reduce((a,b)=>a+(b.lebih||0),0);
 const sisa=x=>Math.max(0,x.jumlah-dibayar(x));
 const lunas=x=>sisa(x)===0;
 const tanggal=t=>t.split('-').reverse().join('/');
@@ -51,6 +52,7 @@ async function mulai(){
       const tgl=x.tempo?' · tempo '+tanggal(x.tempo)+(x.jam?' '+x.jam:''):'';
       m.append(el('b','',x.nama),el('small','',(x.jenis==='hutang'?'Saya berutang ke dia':'Berutang ke saya')+(lunas(x)?' · lunas':tgl)));
       if(dibayar(x)&&!lunas(x)) m.append(el('small','','Dicicil '+rp(dibayar(x))+' dari '+rp(x.jumlah)));
+      if(kelebihan(x)) m.append(el('small','','Lebih '+rp(kelebihan(x))+' diikhlaskan'));
       if(x.dibuat) m.append(el('small','','Dibuat '+waktu(x.dibuat)));
       b.append(el('span','av '+w,x.nama[0].toUpperCase()),m,el('b',w,rp(lunas(x)?x.jumlah:sisa(x))));
       b.onclick=()=>buka(x);
@@ -104,7 +106,7 @@ async function mulai(){
       const baris=el('div',''), hapus=el('button','r','Hapus');
       hapus.type='button';
       hapus.onclick=()=>{if(confirm('Hapus pembayaran '+rp(c.jumlah)+'?'))F.updateDoc(F.doc(col,edit.id),{bayar:F.arrayRemove(c)}).catch(gagal)};
-      baris.append(el('span','',tanggal(c.tgl)+(c.jam?' '+c.jam:'')+' · '+rp(c.jumlah)),hapus);
+      baris.append(el('span','',tanggal(c.tgl)+(c.jam?' '+c.jam:'')+' · '+rp(c.jumlah)+(c.lebih?' (lebih '+rp(c.lebih)+' diikhlaskan)':'')),hapus);
       return baris;
     }));
   }
@@ -114,8 +116,9 @@ async function mulai(){
   $('bayar').onclick=()=>{
     const n=angka($('nominal').value), tgl=iso($('tglbayar').value);
     if(!n||!tgl) return alert('Isi nominal dan tanggal bayar (dd/mm/yyyy).');
-    if(n>sisa(edit)) return alert('Melebihi sisa '+rp(sisa(edit))+'.');
-    F.updateDoc(F.doc(col,edit.id),{bayar:F.arrayUnion({id:Date.now(),tgl,jam:$('jambayar').value,jumlah:n})}).catch(gagal);
+    const lebih=Math.max(0,n-sisa(edit));
+    if(lebih&&!confirm('Bayar '+rp(n)+', lebih '+rp(lebih)+' dari sisa. Catatan jadi lunas dan kelebihannya dicatat sebagai diikhlaskan. Lanjutkan?')) return;
+    F.updateDoc(F.doc(col,edit.id),{bayar:F.arrayUnion({id:Date.now(),tgl,jam:$('jambayar').value,jumlah:n,lebih})}).catch(gagal);
     $('nominal').value='';
   };
   function labelNama(){$('lnama').textContent=f.jenis.value==='hutang'?'Nama (saya berutang kepada)':'Nama (yang berutang ke saya)'}
