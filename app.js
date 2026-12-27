@@ -8,6 +8,7 @@ const lunas=x=>sisa(x)===0;
 const tanggal=t=>t.split('-').reverse().join('/');
 // dd/mm/yyyy -> yyyy-mm-dd; null jika tidak valid
 const iso=s=>{const m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const [,d,b,y]=m,t=new Date(y,b-1,d);return t.getDate()==d&&t.getMonth()==b-1?`${y}-${b}-${d}`:null};
+const waktu=ms=>{const d=new Date(ms);return tanggal(d.toLocaleDateString('en-CA'))+' '+d.toTimeString().slice(0,5)};
 const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
@@ -50,6 +51,7 @@ async function mulai(){
       const tgl=x.tempo?' · tempo '+tanggal(x.tempo)+(x.jam?' '+x.jam:''):'';
       m.append(el('b','',x.nama),el('small','',(x.jenis==='hutang'?'Saya berutang ke dia':'Berutang ke saya')+(lunas(x)?' · lunas':tgl)));
       if(dibayar(x)&&!lunas(x)) m.append(el('small','','Dicicil '+rp(dibayar(x))+' dari '+rp(x.jumlah)));
+      if(x.dibuat) m.append(el('small','','Dibuat '+waktu(x.dibuat)));
       b.append(el('span','av '+w,x.nama[0].toUpperCase()),m,el('b',w,rp(lunas(x)?x.jumlah:sisa(x))));
       b.onclick=()=>buka(x);
       const judul=lunas(x)?'Sudah lunas':x.jenis==='hutang'?'Hutang: saya berutang kepada':'Piutang: yang berutang ke saya';
@@ -88,6 +90,7 @@ async function mulai(){
     labelNama();
     f.jumlah.value=x?x.jumlah.toLocaleString('id-ID'):'';
     $('judul').textContent=x?'Ubah Catatan':'Catat Baru';
+    $('dibuat').textContent=x?.dibuat?'Dibuat '+waktu(x.dibuat):'';
     $('cicil').hidden=$('hapus').hidden=!x;
     $('nominal').value=''; $('jambayar').value=new Date().toTimeString().slice(0,5); $('tglbayar').value=tanggal(new Date().toLocaleDateString('en-CA'));
     if(x) gambarCicil();
@@ -137,7 +140,7 @@ async function mulai(){
     const d={jenis:f.jenis.value,nama,jumlah,tempo:iso(f.tempo.value)||'',jam:f.elements.jam.value,catatan:f.catatan.value.trim()};
     if(f.tempo.value&&!d.tempo) return alert('Jatuh tempo harus dd/mm/yyyy, contoh 30/12/2026.');
     if(edit&&jumlah<dibayar(edit)) return alert('Jumlah tidak boleh kurang dari yang sudah dibayar.');
-    (edit?F.updateDoc(F.doc(col,edit.id),d):F.setDoc(F.doc(col),d)).catch(gagal);
+    (edit?F.updateDoc(F.doc(col,edit.id),d):F.setDoc(F.doc(col),{...d,dibuat:Date.now()})).catch(gagal);
     $('dlg').close();
   };
   $('hapus').onclick=()=>{if(confirm('Hapus catatan '+edit.nama+'?')){F.deleteDoc(F.doc(col,edit.id)).catch(gagal);$('dlg').close()}};
