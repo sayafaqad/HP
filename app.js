@@ -68,17 +68,22 @@ async function mulai(){
     const orang=new Map();
     for(const x of daftar){
       const k=x.nama.trim().toLowerCase();
-      const o=orang.get(k)||{nama:x.nama,piutang:0,hutang:0};
+      const o=orang.get(k)||{nama:x.nama,piutang:0,hutang:0,dariDia:0,dariSaya:0};
+      o[x.jenis==='piutang'?'dariDia':'dariSaya']+=kelebihan(x);
       o[x.jenis]+=sisa(x); orang.set(k,o);
     }
     $('list').replaceChildren(...[...orang.values()].sort((a,b)=>a.nama.localeCompare(b.nama)).map(o=>{
       const b=el('button','item'), m=el('span','mid'), selisih=o.piutang-o.hutang;
       m.append(el('b','',o.nama),el('small','g','Piutang (dia berutang ke saya): '+rp(o.piutang)),el('small','r','Hutang (saya berutang ke dia): '+rp(o.hutang)),
         el('small','',selisih>0?'Bersih: dia bayar saya '+rp(selisih):selisih<0?'Bersih: saya bayar dia '+rp(-selisih):'Bersih: impas'));
+      if(o.dariDia) m.append(el('b','g','Dia memberi lebih: '+rp(o.dariDia)));
+      if(o.dariSaya) m.append(el('small','r','Saya memberi lebih: '+rp(o.dariSaya)));
       b.append(el('span','av',o.nama[0].toUpperCase()),m);
       b.onclick=()=>{$('cari').value=o.nama;$('tabs').querySelector('[data-f=semua]').click()};
       return b;
     }));
+    const total=[...orang.values()].reduce((a,o)=>a+o.dariDia,0);
+    if(total) $('list').prepend(el('b','','Total kelebihan yang diberikan ke saya: '+rp(total)));
     if(!orang.size) $('list').append(el('small','','Tidak ada data.'));
   }
   $('cari').oninput=gambar;
