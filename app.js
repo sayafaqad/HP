@@ -44,19 +44,20 @@ async function mulai(){
     const cocok=data.filter(x=>x.nama.toLowerCase().includes(q));
     if(filter==='orang') return gambarOrang(cocok);
     const tampil=cocok.filter(x=>filter==='lunas'?lunas(x):filter==='semua'||(x.jenis===filter&&!lunas(x)))
-      .sort((a,b)=>lunas(a)-lunas(b)||b.jenis.localeCompare(a.jenis)||((a.tempo||'9999')+(a.jam||'')).localeCompare((b.tempo||'9999')+(b.jam||'')));
+      .sort((a,b)=>lunas(a)-lunas(b)||b.jenis.localeCompare(a.jenis)||(b.dibuat||0)-(a.dibuat||0));
     let grup;
     $('list').replaceChildren(...tampil.flatMap(x=>{
       const w=x.jenis==='hutang'?'r':'g';
       const b=el('button','item'+(lunas(x)?' done':'')), m=el('span','mid');
       const tgl=x.tempo?' · tempo '+tanggal(x.tempo)+(x.jam?' '+x.jam:''):'';
       m.append(el('b','',x.nama),el('small','',(x.jenis==='hutang'?'Saya berutang ke dia':'Berutang ke saya')+(lunas(x)?' · lunas':tgl)));
+      if(x.catatan) m.append(el('small','ket',x.catatan));
       if(dibayar(x)&&!lunas(x)) m.append(el('small','','Dicicil '+rp(dibayar(x))+' dari '+rp(x.jumlah)));
       if(kelebihan(x)) m.append(el('small','','Lebih '+rp(kelebihan(x))+' diikhlaskan'));
       if(x.dibuat) m.append(el('small','','Dibuat '+waktu(x.dibuat)));
       b.append(el('span','av '+w,x.nama[0].toUpperCase()),m,el('b',w,rp(lunas(x)?x.jumlah:sisa(x))));
       b.onclick=()=>buka(x);
-      const judul=lunas(x)?'Sudah lunas':x.jenis==='hutang'?'Hutang: saya berutang kepada':'Piutang: yang berutang ke saya';
+      const judul=lunas(x)?(x.jenis==='hutang'?'Hutang lunas':'Piutang lunas'):x.jenis==='hutang'?'Hutang: saya berutang kepada':'Piutang: yang berutang ke saya';
       if(judul===grup) return [b];
       grup=judul;
       return [el('b','',judul),b];
